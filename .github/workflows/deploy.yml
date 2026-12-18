@@ -29,16 +29,26 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build production bundle
-        env:
-          VITE_BASE_PATH: ${{ github.event.repository.name == format('{0}.github.io', github.repository_owner) && '/' || format('/{0}/', github.event.repository.name) }}
         run: |
-          npm run build
+          if [ -f CNAME ]; then
+            BASE_PATH="/"
+          elif [ -n "${{ steps.pages.outputs.base_path }}" ]; then
+            BASE_PATH="${{ steps.pages.outputs.base_path }}/"
+          else
+            BASE_PATH="/"
+          fi
+          echo "Using VITE_BASE_PATH=$BASE_PATH"
+          VITE_BASE_PATH="$BASE_PATH" npm run build
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+          if [ -f CNAME ]; then
+            cp CNAME dist/CNAME
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
