@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SiteContent } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { RevealSection } from './RevealSection';
 
 interface AboutSectionProps {
@@ -41,7 +42,7 @@ export function AboutSection({
                 <div className="relative w-full h-full rounded-xl overflow-hidden bg-[#050505]">
                   {!imgError && content.aboutImageUrl ? (
                     <img
-                      src={content.aboutImageUrl}
+                      src={resolveAssetUrl(content.aboutImageUrl)}
                       alt="Arafat Hossain — Creative showcase 16:9 portrait"
                       loading="lazy"
                       referrerPolicy="no-referrer"

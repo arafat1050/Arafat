@@ -90,7 +90,7 @@ export function FooterSection({
               Contact
             </a>
             <a
-              href="/admin"
+              href={`${import.meta.env.BASE_URL}admin`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigateAdmin();

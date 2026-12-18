@@ -16,6 +16,7 @@ import type {
   VideoItem,
 } from '../types/portfolio';
 import { parseVideoSource } from '../utils/mediaLinks';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { RevealSection } from './RevealSection';
 
 interface GallerySectionProps {
@@ -206,7 +207,7 @@ export function GallerySection({
                       <div className="relative bg-[#0B0B0F] overflow-hidden">
                         {!failedImages[item.id] && item.imageUrl ? (
                           <img
-                            src={item.imageUrl}
+                            src={resolveAssetUrl(item.imageUrl)}
                             alt={item.title}
                             loading="lazy"
                             referrerPolicy="no-referrer"
@@ -300,7 +301,7 @@ export function GallerySection({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredVideos.map((vid) => {
                     const parsed = parseVideoSource(vid.videoUrl);
-                    const thumb = vid.thumbnailUrl || parsed.autoThumb || '';
+                    const thumb = resolveAssetUrl(vid.thumbnailUrl || parsed.autoThumb || '');
                     return (
                       <article
                         key={vid.id}
@@ -419,7 +420,7 @@ export function GallerySection({
             onClick={(e) => e.stopPropagation()}
           >
             <img
-              src={activePhoto.imageUrl}
+              src={resolveAssetUrl(activePhoto.imageUrl)}
               alt={activePhoto.title}
               referrerPolicy="no-referrer"
               className="max-h-[75vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/10"

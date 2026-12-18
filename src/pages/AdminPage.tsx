@@ -70,6 +70,7 @@ import type {
   VideoCategory,
   VideoItem,
 } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { isPostimagesPageNotDirect, parseVideoSource } from '../utils/mediaLinks';
 
 type AdminTab =
@@ -1353,7 +1354,7 @@ export function AdminPage({ onNavigateHome, onPreviewDraft }: AdminPageProps) {
                     {editingGallery.imageUrl.trim() && (
                       <div className="w-44 aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/10">
                         <img
-                          src={editingGallery.imageUrl}
+                          src={resolveAssetUrl(editingGallery.imageUrl)}
                           alt="Hosted photo preview"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
@@ -1416,7 +1417,7 @@ export function AdminPage({ onNavigateHome, onPreviewDraft }: AdminPageProps) {
                     <div className="aspect-[4/3] bg-[#0B0B0F]">
                       {g.imageUrl && (
                         <img
-                          src={g.imageUrl}
+                          src={resolveAssetUrl(g.imageUrl)}
                           alt={g.title}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
@@ -1627,7 +1628,7 @@ export function AdminPage({ onNavigateHome, onPreviewDraft }: AdminPageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {videos.map((v) => {
                     const parsed = parseVideoSource(v.videoUrl);
-                    const thumb = v.thumbnailUrl || parsed.autoThumb || '';
+                    const thumb = resolveAssetUrl(v.thumbnailUrl || parsed.autoThumb || '');
                     return (
                       <div key={v.id} className="glass-panel rounded-2xl overflow-hidden flex flex-col">
                         <div className="aspect-video bg-[#0B0B0F] flex items-center justify-center">

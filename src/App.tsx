@@ -5,8 +5,13 @@ import { PortfolioPage } from './pages/PortfolioPage';
 
 type AppRoute = 'portfolio' | 'admin' | 'preview';
 
+const APP_BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
 function getInitialRoute(): AppRoute {
-  const path = window.location.pathname.replace(/\/+$/, '');
+  let path = window.location.pathname.replace(/\/+$/, '');
+  if (APP_BASE && path.startsWith(APP_BASE)) {
+    path = path.slice(APP_BASE.length);
+  }
   if (path === '/admin' || window.location.hash === '#/admin') {
     return 'admin';
   }
@@ -30,7 +35,11 @@ export default function App() {
 
   const navigate = (next: AppRoute) => {
     const url =
-      next === 'admin' ? '/admin' : next === 'preview' ? '/?preview=draft' : '/';
+      next === 'admin'
+        ? `${APP_BASE}/admin`
+        : next === 'preview'
+          ? `${APP_BASE}/?preview=draft`
+          : APP_BASE ? `${APP_BASE}/` : '/';
     window.history.pushState({}, '', url);
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'auto' });

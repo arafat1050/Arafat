@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, Mail } from 'lucide-react';
 import type { SiteContent } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface HeroSectionProps {
   content: SiteContent;
@@ -194,7 +195,7 @@ export function HeroSection({ content, accentColor, animationsEnabled }: HeroSec
                 <div className="relative w-full h-full rounded-[14.5px] overflow-hidden bg-[#050505]">
                   {!imgError && content.heroImageUrl ? (
                     <img
-                      src={content.heroImageUrl}
+                      src={resolveAssetUrl(content.heroImageUrl)}
                       alt="Arafat Hossain — Digital Creator and Web Enthusiast 16:9 showcase"
                       referrerPolicy="no-referrer"
                       onError={() => setImgError(true)}

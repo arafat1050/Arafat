@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Code2, ExternalLink, Layers, X } from 'lucide-react';
 import type { ProjectItem } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { GitHubIcon } from './IconResolver';
 import { RevealSection } from './RevealSection';
 
@@ -26,7 +27,7 @@ export function ProjectsSection({
     if (hasImg) {
       return (
         <img
-          src={project.imageUrl}
+          src={resolveAssetUrl(project.imageUrl)}
           alt={`${project.title} preview`}
           loading="lazy"
           referrerPolicy="no-referrer"
