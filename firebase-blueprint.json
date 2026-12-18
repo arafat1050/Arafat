@@ -1,0 +1,337 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Published or draft global portfolio profile, contact details, website settings, and theme configuration.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Document publication state."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "professionalTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "mainTagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "secondaryTagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "aboutHeading": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "aboutIntro": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "creativePhilosophy": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "aboutImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "journeyTimeline": {
+          "type": "array",
+          "description": "Up to 10 timeline chapters."
+        },
+        "phones": {
+          "type": "array",
+          "description": "Up to 5 public contact phone numbers."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "telegramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "enableContactForm": {
+          "type": "boolean"
+        },
+        "enablePhoneContact": {
+          "type": "boolean"
+        },
+        "enableEmailContact": {
+          "type": "boolean"
+        },
+        "enableSocialLinks": {
+          "type": "boolean"
+        },
+        "websiteTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "logoText": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "heroKicker": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "footerCopyright": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "visibleSections": {
+          "type": "object",
+          "properties": {
+            "about": { "type": "boolean" },
+            "skills": { "type": "boolean" },
+            "projects": { "type": "boolean" },
+            "services": { "type": "boolean" },
+            "gallery": { "type": "boolean" },
+            "contact": { "type": "boolean" },
+            "social": { "type": "boolean" }
+          }
+        },
+        "themeSettings": {
+          "type": "object",
+          "properties": {
+            "accentColor": { "type": "string", "maxLength": 20 },
+            "backgroundAppearance": { "type": "string", "enum": ["obsidian", "charcoal-glow", "minimal-black"] },
+            "animationsEnabled": { "type": "boolean" },
+            "appearance": { "type": "string", "enum": ["dark", "light"] }
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "status",
+        "fullName",
+        "professionalTitle",
+        "mainTagline",
+        "secondaryTagline",
+        "aboutHeading",
+        "aboutIntro",
+        "creativePhilosophy",
+        "heroImageUrl",
+        "aboutImageUrl",
+        "journeyTimeline",
+        "phones",
+        "email",
+        "websiteTitle",
+        "logoText",
+        "visibleSections",
+        "themeSettings",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project entry editable from the admin panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "tags": { "type": "array" },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "status": {
+          "type": "string",
+          "enum": ["Concept", "In Progress", "Live", "Experiment"]
+        },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "imageUrl",
+        "tags",
+        "status",
+        "visible",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Skill entry organized by category without fabricated percentages.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": ["CREATIVE", "TECHNOLOGY", "MULTIMEDIA", "WRITING"]
+        },
+        "focusLabel": { "type": "string", "maxLength": 60 },
+        "iconName": { "type": "string", "maxLength": 50 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "focusLabel", "iconName", "order", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Professional creative or web service offering.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "iconName": { "type": "string", "maxLength": 50 },
+        "ctaLabel": { "type": "string", "maxLength": 50 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "iconName", "ctaLabel", "order", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Creative photo gallery item hosted via direct image link.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "category": {
+          "type": "string",
+          "enum": ["Photography", "Graphics", "Design", "Thumbnails", "Writing & Poetry"]
+        },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "category", "imageUrl", "visible", "order", "createdAt", "updatedAt"]
+    },
+    "VideoGalleryItem": {
+      "title": "VideoGalleryItem",
+      "description": "Hosted video gallery item added via external video URL and optional thumbnail link.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "category": {
+          "type": "string",
+          "enum": ["Video Edit", "Lyric Video", "Reel & Short", "Motion Graphics", "Other"]
+        },
+        "videoUrl": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "thumbnailUrl": { "type": "string", "maxLength": 600 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "category", "videoUrl", "thumbnailUrl", "visible", "order", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor contact submissions isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "read", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized portfolio administrator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Singleton documents 'published' (publicly readable) and 'draft' (admin-only)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio project showcase entries."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Categorized skills and creative expertise items."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Creative and web development services."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Photo gallery items filterable by category."
+    },
+    "/video_gallery/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoGalleryItem" },
+      "description": "Hosted video gallery entries filterable by category."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Visitor contact submissions isolated from public reads."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts for RBAC verification."
+    }
+  }
+}

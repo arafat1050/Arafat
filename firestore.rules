@@ -1,0 +1,263 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'mohammedarafathossain360@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'status', 'fullName', 'professionalTitle', 'mainTagline', 'secondaryTagline',
+          'aboutHeading', 'aboutIntro', 'creativePhilosophy', 'heroImageUrl', 'aboutImageUrl',
+          'journeyTimeline', 'phones', 'email', 'websiteTitle', 'logoText',
+          'visibleSections', 'themeSettings', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'status', 'fullName', 'professionalTitle', 'mainTagline', 'secondaryTagline',
+          'aboutHeading', 'aboutIntro', 'creativePhilosophy', 'heroImageUrl', 'aboutImageUrl',
+          'journeyTimeline', 'phones', 'email', 'facebookUrl', 'instagramUrl',
+          'telegramUrl', 'whatsappUrl', 'githubUrl', 'enableContactForm', 'enablePhoneContact',
+          'enableEmailContact', 'enableSocialLinks', 'websiteTitle', 'logoText', 'heroKicker',
+          'seoTitle', 'seoDescription', 'footerCopyright', 'visibleSections', 'themeSettings',
+          'updatedAt'
+        ]) &&
+        (data.status == 'published' || data.status == 'draft') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.professionalTitle is string && data.professionalTitle.size() >= 2 && data.professionalTitle.size() <= 200 &&
+        data.mainTagline is string && data.mainTagline.size() >= 2 && data.mainTagline.size() <= 160 &&
+        data.secondaryTagline is string && data.secondaryTagline.size() >= 2 && data.secondaryTagline.size() <= 200 &&
+        data.aboutHeading is string && data.aboutHeading.size() >= 2 && data.aboutHeading.size() <= 120 &&
+        data.aboutIntro is string && data.aboutIntro.size() >= 10 && data.aboutIntro.size() <= 2000 &&
+        data.creativePhilosophy is string && data.creativePhilosophy.size() >= 10 && data.creativePhilosophy.size() <= 1200 &&
+        data.heroImageUrl is string && data.heroImageUrl.size() >= 1 && data.heroImageUrl.size() <= 500 &&
+        data.aboutImageUrl is string && data.aboutImageUrl.size() >= 1 && data.aboutImageUrl.size() <= 500 &&
+        data.journeyTimeline is list && data.journeyTimeline.size() <= 10 &&
+        (data.journeyTimeline.size() == 0 || data.journeyTimeline[0] is map) &&
+        data.phones is list && data.phones.size() <= 5 &&
+        (data.phones.size() == 0 || data.phones[0] is string) &&
+        data.email is string && data.email.size() <= 150 &&
+        (!('facebookUrl' in data) || isValidOptionalUrl(data.facebookUrl, 300)) &&
+        (!('instagramUrl' in data) || isValidOptionalUrl(data.instagramUrl, 300)) &&
+        (!('telegramUrl' in data) || isValidOptionalUrl(data.telegramUrl, 300)) &&
+        (!('whatsappUrl' in data) || isValidOptionalUrl(data.whatsappUrl, 300)) &&
+        (!('githubUrl' in data) || isValidOptionalUrl(data.githubUrl, 300)) &&
+        (!('enableContactForm' in data) || data.enableContactForm is bool) &&
+        (!('enablePhoneContact' in data) || data.enablePhoneContact is bool) &&
+        (!('enableEmailContact' in data) || data.enableEmailContact is bool) &&
+        (!('enableSocialLinks' in data) || data.enableSocialLinks is bool) &&
+        data.websiteTitle is string && data.websiteTitle.size() <= 140 &&
+        data.logoText is string && data.logoText.size() <= 40 &&
+        (!('heroKicker' in data) || (data.heroKicker is string && data.heroKicker.size() <= 80)) &&
+        (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 140)) &&
+        (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 320)) &&
+        (!('footerCopyright' in data) || (data.footerCopyright is string && data.footerCopyright.size() <= 160)) &&
+        data.visibleSections is map &&
+        data.visibleSections.keys().hasAll(['about', 'skills', 'projects', 'services', 'gallery', 'contact', 'social']) &&
+        data.visibleSections.keys().hasOnly(['about', 'skills', 'projects', 'services', 'gallery', 'contact', 'social']) &&
+        data.themeSettings is map &&
+        data.themeSettings.keys().hasAll(['accentColor', 'backgroundAppearance', 'animationsEnabled', 'appearance']) &&
+        data.themeSettings.keys().hasOnly(['accentColor', 'backgroundAppearance', 'animationsEnabled', 'appearance']) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'imageUrl', 'tags', 'status', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'description', 'imageUrl', 'tags', 'liveUrl', 'githubUrl', 'status', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 1000 &&
+        data.imageUrl is string && data.imageUrl.size() <= 600 &&
+        data.tags is list && data.tags.size() <= 10 &&
+        (data.tags.size() == 0 || data.tags[0] is string) &&
+        (!('liveUrl' in data) || isValidOptionalUrl(data.liveUrl, 500)) &&
+        (!('githubUrl' in data) || isValidOptionalUrl(data.githubUrl, 500)) &&
+        (data.status == 'Concept' || data.status == 'In Progress' || data.status == 'Live' || data.status == 'Experiment') &&
+        data.visible is bool &&
+        data.order is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'category', 'focusLabel', 'iconName', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'category', 'focusLabel', 'iconName', 'order', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (data.category == 'CREATIVE' || data.category == 'TECHNOLOGY' || data.category == 'MULTIMEDIA' || data.category == 'WRITING') &&
+        data.focusLabel is string && data.focusLabel.size() <= 60 &&
+        data.iconName is string && data.iconName.size() <= 50 &&
+        data.order is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['title', 'description', 'iconName', 'ctaLabel', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'description', 'iconName', 'ctaLabel', 'order', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 600 &&
+        data.iconName is string && data.iconName.size() <= 50 &&
+        data.ctaLabel is string && data.ctaLabel.size() <= 50 &&
+        data.order is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'caption', 'category', 'imageUrl', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'caption', 'category', 'imageUrl', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.caption is string && data.caption.size() <= 400 &&
+        (data.category == 'Photography' || data.category == 'Graphics' || data.category == 'Design' || data.category == 'Thumbnails' || data.category == 'Writing & Poetry') &&
+        data.imageUrl is string && data.imageUrl.size() <= 600 &&
+        data.visible is bool &&
+        data.order is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidVideoGalleryItem(data) {
+      return data.keys().hasAll(['title', 'caption', 'category', 'videoUrl', 'thumbnailUrl', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'caption', 'category', 'videoUrl', 'thumbnailUrl', 'visible', 'order', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.caption is string && data.caption.size() <= 400 &&
+        (data.category == 'Video Edit' || data.category == 'Lyric Video' || data.category == 'Reel & Short' || data.category == 'Motion Graphics' || data.category == 'Other') &&
+        data.videoUrl is string && data.videoUrl.size() >= 5 && data.videoUrl.size() <= 600 &&
+        data.thumbnailUrl is string && data.thumbnailUrl.size() <= 600 &&
+        data.visible is bool &&
+        data.order is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidContactMessageCreate(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 180 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 3000 &&
+        data.read == false &&
+        data.createdAt == request.time;
+    }
+
+    function isValidContactMessageUpdate(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 180 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 3000 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && (docId == 'published' || docId == 'draft') && isAdmin() && isValidSiteContent(incoming()) && incoming().status == docId;
+      allow update: if isValidId(docId) && (docId == 'published' || docId == 'draft') && isAdmin() && isValidSiteContent(incoming()) && incoming().status == docId;
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if true;
+      allow create: if isValidId(skillId) && isAdmin() && isValidSkill(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(skillId) && isAdmin() && isValidSkill(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /video_gallery/{videoId} {
+      allow get: if isValidId(videoId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isValidId(videoId) && isAdmin() && isValidVideoGalleryItem(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(videoId) && isAdmin() && isValidVideoGalleryItem(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    match /contact_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidContactMessageCreate(incoming());
+      allow update: if isValidId(messageId) && isAdmin() && isValidContactMessageUpdate(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && ((isSignedIn() && request.auth.uid == adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminId) && isAdmin() && request.auth.uid != adminId;
+    }
+  }
+}

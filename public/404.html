@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting — Arafat Hossain</title>
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        if (path.indexOf('/admin') !== -1) {
+          window.location.replace('/#/admin');
+        } else {
+          window.location.replace('/');
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
