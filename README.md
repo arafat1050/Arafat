@@ -31,4 +31,5 @@ Build the production bundle:
 npm run build
 ```
 - **Cloudflare Pages**: Connect your GitHub repository with build command `npm run build` and output directory `dist`. `public/_redirects` automatically routes `/admin` to the SPA.
-- **GitHub Pages (Recommended)**: In your GitHub repository go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions** (do **not** use "Deploy from a branch: main", as Vite/React source files must be built first). Pushing to `main` runs `.github/workflows/deploy.yml` automatically, sets the correct repository base path, copies `index.html` to `404.html`, and deploys `dist/`.
+- **GitHub Pages (Deploy from a branch)**: `npm run build` outputs a ready-to-serve static bundle into `docs/` (including `CNAME`, `.nojekyll`, and `404.html`). In GitHub **Settings → Pages → Source**, choose **Deploy from a branch**, select **`main`** and folder **`/docs`**, then save.
+- **GitHub Pages (GitHub Actions)**: Alternatively, select **GitHub Actions** in **Settings → Pages → Source** to run `.github/workflows/deploy.yml` on every push to `main`.

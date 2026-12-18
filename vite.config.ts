@@ -32,6 +32,16 @@ export default defineConfig(() => {
           }
           if (fs.existsSync(distDir)) {
             fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
+            const isRootBase = !process.env.VITE_BASE_PATH || process.env.VITE_BASE_PATH === '/';
+            if (isRootBase) {
+              const docsDir = path.resolve(__dirname, 'docs');
+              fs.rmSync(docsDir, {recursive: true, force: true});
+              fs.cpSync(distDir, docsDir, {recursive: true, force: true});
+              const distIndex = path.resolve(distDir, 'index.html');
+              if (fs.existsSync(distIndex)) {
+                fs.copyFileSync(distIndex, path.resolve(docsDir, '404.html'));
+              }
+            }
           }
         },
       },
