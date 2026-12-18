@@ -26,6 +26,13 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const rootCname = path.resolve(__dirname, 'CNAME');
+          if (fs.existsSync(distDir) && fs.existsSync(rootCname)) {
+            fs.copyFileSync(rootCname, path.resolve(distDir, 'CNAME'));
+          }
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
+          }
         },
       },
     ],
